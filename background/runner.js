@@ -1,4 +1,4 @@
-import { fetchNextCategoryUrl, sendCategoryResult } from './api.js';
+import { fetchNextCategoryUrl, sendCategoryResult, fetchNextProductUrl, sendProductResult } from './api.js';
 import { parseInOffscreen } from './parser.js';
 import { fetchPage } from './fetcher.js';
 import {
@@ -59,8 +59,7 @@ export async function tick() {
                 break;
 
             case 'product-details':
-                await setStatus('error');
-                await setLastError('Обработчик product-details ещё не реализован');
+                await tickProductDetails(startedAt);
                 break;
 
             case 'availability':
@@ -174,6 +173,109 @@ async function tickListProducts(startedAt) {
         });
 
         // 6) пауза, чтобы не долбить сервер
+        await sleep(randomDelay());
+    }
+}
+
+// ---------- Задача №2: данные о товаре ----------
+async function tickProductDetails(startedAt) {
+    const siteKey = await getSite();
+    const site = getSiteModule(siteKey);
+
+    if (!site) {
+        await setLastError(`Неизвестный сайт: ${siteKey}`);
+        await setStatus('error');
+        return;
+    }
+
+    for (let i = 0; i < MAX_PAGES_PER_TICK; i++) {
+        if (Date.now() - startedAt > TICK_TIME_BUDGET_MS) return;
+        if ((await getStatus()) !== 'running') return;
+
+        // 1) запросить у сервера следующую ссылку на товар
+        let next;
+        try {
+            next = await fetchNextProductUrl(siteKey);
+        } catch (e) {
+            await setLastError('next: ' + e.message);
+            await setStatus('error');
+            return;
+        }
+
+        if (!next || next.done || !next.url) {
+            await setStatus('done');
+            return;
+        }
+
+        const { id, url } = next;
+
+        const reportError = async (message) => {
+            try {
+                await sendProductResult(siteKey, { id, product: null, error: message });
+            } catch (_) { /* игнорируем */ }
+        };
+
+        // 2) скачать страницу товара
+        let html;
+        try {
+            html = await fetchPage(url);
+        } catch (e) {
+            await setLastError('fetch: ' + e.message);
+            await reportError(e.message);
+            await setStatus('error');
+            return;
+        }
+
+        // 3) распарсить товар
+        let product;
+        try {
+            product = await parseInOffscreen(siteKey, 'parseProductPage', { html, pageUrl: url });
+        } catch (e) {
+            await setLastError('parse: ' + e.message);
+            await reportError(e.message);
+            await setStatus('error');
+            return;
+        }
+
+        if (!product || !product.id) {
+            const err = 'Товар не распознан (пустой результат парсинга)';
+            await setLastError('parse: ' + err);
+            await reportError(err);
+            await setStatus('error');
+            return;
+        }
+
+        // 4) наличие размеров — отдельный JSON-эндпоинт (не критично)
+        let sizes = [];
+        try {
+            if (typeof site.availabilityUrl === 'function' && typeof site.parseAvailability === 'function') {
+                const productId = product.id || product.sku;
+                const availUrl = site.availabilityUrl(productId);
+                const availText = await fetchPage(availUrl);   // fetch → hidden tab fallback (проходит Akamai)
+                sizes = await parseInOffscreen(siteKey, 'parseAvailability', { html: availText, sku: productId });
+            }
+        } catch (e) {
+            // размеры не критичны — товар отправим и без них
+            console.warn('[tick] availability: ' + e.message);
+        }
+        product.sizes = Array.isArray(sizes) ? sizes : [];
+
+        // 5) отправить результат на сервер
+        try {
+            await sendProductResult(siteKey, { id, product, error: null });
+        } catch (e) {
+            await setLastError('result: ' + e.message);
+            await setStatus('error');
+            return;
+        }
+
+        // 6) обновить локальные счётчики
+        await bumpStats({
+            pagesProcessed: 1,
+            productsFound: 1,
+        });
+
+        // 7) пауза
         await sleep(randomDelay());
     }
 }

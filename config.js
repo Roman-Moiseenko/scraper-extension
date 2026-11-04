@@ -12,7 +12,7 @@ export const TASKS = [
         key: 'product-details',
         title: 'Получить данные о товарах',
         hint: 'Для каждого товара из очереди → детали',
-        implemented: false,
+        implemented: true,
         sites: ['adidas'],
     },
     {

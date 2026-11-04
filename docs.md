@@ -25,7 +25,7 @@ Chrome-расширение (Manifest V3) для парсинга товаров
 | `fetch` из SW + fallback на скрытую вкладку | `fetch` идёт через TLS-стек Chrome (обходит JA3-детект Akamai) и прикладывает cookies. Если WAF всё же вернул челлендж — открываем `chrome.tabs.create({active:false})`, ждём `status:'complete'`, читаем `documentElement.outerHTML` через `scripting.executeScript`. |
 | Модули сайтов через общий контракт | Каждый бренд — отдельная папка `sites/<key>/` с `parseCategoryPage`, `parseProductPage`, `parseAvailability`. `runner.js` не знает про конкретный сайт. |
 | API key в заголовке `X-Api-Key` | Хранится в [`config.js`](config.js:2), отправляется в каждом запросе. |
-| Бренд в теле запроса, не в URL | Контракт: `POST /api/scraper-categories/next` с `{"brand": "adidas"}`. |
+| Бренд в теле запроса, не в URL | Контракт: `POST /api/scraper-categories/next` и `POST /api/scraper-products/next` с `{"brand": "adidas"}`. |
 
 ---
 
@@ -40,13 +40,13 @@ extension/
 │   ├── state.js                  ← chrome.storage.local: site, task, status, stats, last_error
 │   ├── api.js                    ← клиент Laravel API (fetch + X-Api-Key)
 │   ├── fetcher.js                ← fetchPage(url): fetch → fallback hidden tab
-│   └── runner.js                 ← tick(), tickListProducts(), ensureAlarm()
+│   └── runner.js                 ← tick(), tickListProducts(), tickProductDetails(), ensureAlarm()
 ├── sites/
 │   ├── index.js                  ← реестр MODULES, export getSiteModule(key)
 │   └── adidas/
 │       ├── index.js              ← default export: SiteModule
 │       ├── selectors.js          ← все CSS-селекторы в одном файле
-│       └── extract.js            ← чистые функции HTML → {products, nextPageUrl}
+│       └── extract.js            ← чистые функции: category → {products,nextPageUrl}, product → product, availability → sizes
 ├── popup/
 │   ├── popup.html                ← UI: селектор сайта + селектор задачи + Start/Stop + статус
 │   └── popup.js                  ← import TASKS, рендер, chrome.runtime.sendMessage
@@ -82,23 +82,25 @@ extension/
   parseCategoryPage(html, pageUrl) {
     // → { products: [{sku, url}], nextPageUrl: string|null }
   },
-  parseProductPage(html, pageUrl, sku) {
-    // → { sku, name, brand, price, currency, images, attributes }
-    //   (реализуется в задаче №2 — сейчас не нужен)
+  parseProductPage(html, pageUrl) {
+    // → product: { id, name, sku, description, priceSell, priceBase,
+    //              images, color, model, whom, material, url, weight, surface, sizes: [] }
   },
-  parseAvailability(html, sku) {
-    // → { sku, price, sizes: [{label, available, price}] }
-    //   (реализуется в задаче №3 — сейчас не нужен)
+  availabilityUrl(id) {
+    // → строка URL эндпоинта наличия (https://www.adidas.pl/api/products/{id}/availability)
+  },
+  parseAvailability(data, sku) {
+    // → sizes: [{ size, sku, available, price }] — только availability_status = IN_STOCK
   },
 }
 ```
 
-`parseCategoryPage` — единственный метод, который используется сейчас. Остальные добавим при реализации задач 2 и 3.
+`parseCategoryPage`, `parseProductPage`, `availabilityUrl` и `parseAvailability` реализованы для adidas.
 
 Фактическая реализация adidas:
-- [`sites/adidas/index.js`](sites/adidas/index.js:3) — тонкая обёртка, делегирует в `extractCategoryPage`.
+- [`sites/adidas/index.js`](sites/adidas/index.js:1) — тонкая обёртка: `parseCategoryPage`, `parseProductPage`, `availabilityUrl`, `parseAvailability`.
 - [`sites/adidas/selectors.js`](sites/adidas/selectors.js:1) — экспорт `SEL` (карточки, ссылка, пагинация).
-- [`sites/adidas/extract.js`](sites/adidas/extract.js:14) — `extractCategoryPage(html, pageUrl)`: DOMParser, SKU из URL по regex `/\/([A-Z0-9]{4,10})\.html?(?:[?#].*)?$/i`, дедупликация по SKU, fallback на `a[href$=".html"]`, пагинация из `SEL.nextPage`.
+- [`sites/adidas/extract.js`](sites/adidas/extract.js:1) — `extractCategoryPage`, `extractProductPage`, `extractAvailability`. SKU из URL по regex `/\/([A-Z0-9]{4,10})\.html?(?:[?#].*)?$/i`, дедупликация по SKU, fallback на `a[href$=".html"]`, пагинация из `SEL.nextPage`.
 
 ---
 
@@ -159,23 +161,55 @@ export const API_KEY  = 'tNCq3q4xN9pykuPWts6mrgJ3ydhr2CUmPcguvsXsxLtTLpiF';
 
 Реализация: [`api.js`](background/api.js:40) → `sendCategoryResult(brand, payload)`.
 
-### 5.3. Будущие эндпоинты (задачи 2 и 3)
+### 5.3. `/api/scraper-products/next` и `/api/scraper-products/result` (задача 2)
 
-- Задача 2 (product-details): `/api/products/claim`, `/api/product`.
-- Задача 3 (availability): `/api/products/claim` (другой type), `/api/available`.
+`/api/scraper-products/next`: запрос `{ "brand": "adidas" }` → `{ "id": 123, "url": "https://www.adidas.pl/..." }` или `{ "done": true }`.
 
-Пока не реализуем.
+`/api/scraper-products/result`: запрос:
+
+```json
+{
+  "brand": "adidas",
+  "id": 123,
+  "product": {
+    "id": "JI0079",
+    "name": "Buty Superstar II",
+    "sku": "JI0079",
+    "description": "...",
+    "priceSell": 529,
+    "priceBase": 529,
+    "images": ["https://assets.adidas.com/images/..."],
+    "color": ["Czerń"],
+    "model": "SuperII",
+    "whom": ["Для всех", "Для него", "Для нее"],
+    "material": ["Cholewka ze skóry"],
+    "url": "https://www.adidas.pl/...",
+    "weight": 424.5,
+    "surface": ["Asfalt"],
+    "sizes": [{ "size": "42", "sku": "JI0079_620", "available": true, "price": null }]
+  },
+  "error": null
+}
+```
+
+Семантика: `error != null` → строку не продвигать, оставить для повтора. `next_page_url` не отправляется — в задаче 2 его нет.
+
+Реализация: [`api.js`](background/api.js:60) → `fetchNextProductUrl(brand)`, [`api.js`](background/api.js:75) → `sendProductResult(brand, payload)`.
+
+### 5.4. Будущий эндпоинт (задача 3)
+
+- Задача 3 (availability): ещё не реализована.
 
 ---
 
 ## 6. Состояние задачи (popup)
 
-Три задачи в [`config.js`](config.js:3), но реализована только первая:
+Три задачи в [`config.js`](config.js:3), реализованы первые две:
 
 ```js
 export const TASKS = [
   { key: 'list-products',   title: 'Собрать список товаров',     implemented: true,  sites: ['adidas'] },
-  { key: 'product-details', title: 'Получить данные о товарах',  implemented: false, sites: ['adidas'] },
+  { key: 'product-details', title: 'Получить данные о товарах',  implemented: true,  sites: ['adidas'] },
   { key: 'availability',    title: 'Цены и наличие размеров',    implemented: false, sites: ['adidas'] },
 ];
 ```
@@ -197,7 +231,7 @@ tick()
 ├─ task = TASKS.find(getTask())
 ├─ switch (task.key)
 │   ├─ 'list-products'  → tickListProducts()
-│   ├─ 'product-details'→ error "не реализовано"
+│   ├─ 'product-details'→ tickProductDetails()
 │   └─ 'availability'   → error "не реализовано"
 └─ finally: runningLock = false
 ```
@@ -238,7 +272,36 @@ const MAX_DELAY_MS = 1500;
 
 **Анти-залипание**: при ошибке `fetch`/`parse` отправлять `result` с `error` и `next_page_url = url` (тот же URL), чтобы сервер понял: строку надо повторить. Реализовано в [`runner.js`](background/runner.js:121) (fetch) и [`runner.js`](background/runner.js:141) (parse).
 
-`ensureAlarm()` ([`runner.js`](background/runner.js:180)): создаёт `chrome.alarms` с именем `scraper-tick` и `periodInMinutes: 0.5`, если его ещё нет.
+`tickProductDetails(startedAt)` ([`runner.js`](background/runner.js:181)):
+
+```
+for i in 0..MAX_PAGES_PER_TICK:
+  if elapsed > TICK_TIME_BUDGET_MS → return
+  if status !== 'running' → return
+
+  next = fetchNextProductUrl(brand)          // POST /api/scraper-products/next
+  if next.done → setStatus('done'); return
+
+  html = fetchPage(next.url)                 // HTML карточки товара
+  product = site.parseProductPage(html, next.url)
+
+  sizes = []
+  if site.availabilityUrl && site.parseAvailability:
+      text = fetchPage(site.availabilityUrl(product.id))   // JSON или HTML с JSON (fallback hidden tab)
+      sizes = site.parseAvailability(data, sku)   // только availability_status = IN_STOCK
+  product.sizes = sizes
+
+  sendProductResult(brand, {                  // POST /api/scraper-products/result
+    id: next.id, product, error: null,
+  })
+  bumpStats({ pagesProcessed: 1, productsFound: 1 })
+
+  sleep(500..1500ms random)
+```
+
+При ошибке `fetch`/`parse` — `sendProductResult` с `product: null` и `error: message`, чтобы строка не залипла. Ошибка `availability` некритична: товар отправляется без размеров, в SW-консоль пишется `[tick] availability: ...`.
+
+`ensureAlarm()` ([`runner.js`](background/runner.js:282)): создаёт `chrome.alarms` с именем `scraper-tick` и `periodInMinutes: 0.5`, если его ещё нет.
 
 ---
 
@@ -284,21 +347,21 @@ const MAX_DELAY_MS = 1500;
 
 ---
 
-## 11. Как добавить задачу (например, product-details)
+## 11. Как добавить задачу availability (задача 3)
 
-1. В [`config.js`](config.js:3) поставить `implemented: true` у соответствующей задачи.
-2. В [`runner.js`](background/runner.js:60) заменить ветку `case 'product-details'` на вызов `await tickProductDetails(startedAt)`.
-3. Реализовать `tickProductDetails(startedAt)` по тому же паттерну:
-   - `claim(type, limit)` → получить пачку `{sku, url}`;
-   - `fetchPage(site.productApiUrl(sku))` или `fetchPage(url)`;
-   - `site.parseProductPage(html, url, sku)`;
-   - `POST /api/product` с данными;
+1. В [`config.js`](config.js:3) поставить `implemented: true` у задачи `availability`.
+2. В [`runner.js`](background/runner.js:65) заменить ветку `case 'availability'` на вызов `await tickAvailability(startedAt)`.
+3. Реализовать `tickAvailability(startedAt)` по паттерну `tickProductDetails`:
+   - `fetchNextProductUrl(brand)` → получить `{id, url}` из очереди;
+   - `fetchJson(site.availabilityUrl(sku))` или `fetchPage(url)`;
+   - `site.parseAvailability(data, sku)`;
+   - `POST` результата на согласованный с бэкендом эндпоинт;
    - `bumpStats`.
-4. Добавить в [`api.js`](background/api.js:1) новые функции `claimProducts(brand, type, limit)` и `sendProduct(brand, data)`.
-5. В `sites/<site>/index.js` реализовать `parseProductPage`.
-6. На бэкенде — эндпоинты `/api/products/claim` и `/api/product`.
+4. Добавить в [`api.js`](background/api.js:1) функцию `sendAvailability(brand, data)`, если нужен отдельный эндпоинт.
+5. В `sites/<site>/index.js` при необходимости расширить `parseAvailability`.
+6. На бэкенде — эндпоинт для availability.
 
-Важно: задача 1 и задачи 2/3 независимы — их можно запускать в любой момент, у них разные очереди на бэкенде. Пользователь в popup выбирает задачу, которая сейчас нужна.
+Важно: задачи 1, 2 и 3 независимы — их можно запускать в любой момент, у них разные очереди на бэкенде. Пользователь в popup выбирает задачу, которая сейчас нужна.
 
 ---
 
@@ -345,9 +408,9 @@ import('./runner.js').then(m => m.tick())       // прогнать tick без 
 
 1. **Стабилизировать задачу 1 для adidas** — убедиться, что полный прогон очереди работает, счётчики растут, ошибки не залипают.
 2. **Исправить рассогласование протокола API** (http vs https между `config.js` и `manifest.json` — см. §9) — это первая блокирующая проблема перед реальным прогоном.
-3. **Добавить salomon** — если adidas работает, второй сайт — это копипаст с новыми селекторами, проверит расширяемость контракта.
-4. **Задача 2 (product-details)** — только после того, как задача 1 стабильна на 2+ сайтах.
-5. **Задача 3 (availability)** — только после задачи 2.
+3. **Проверить задачу 2 (product-details) на adidas** — прогон очереди товаров, корректность полей `product` и `sizes`.
+4. **Добавить salomon** — если adidas работает, второй сайт — это копипаст с новыми селекторами, проверит расширяемость контракта (category + product).
+5. **Задача 3 (availability)** — после стабилизации задачи 2.
 6. **Вычистить мусор** — удалить [`background.js`](background.js:1), `content/`, `lib/messaging.js`, при необходимости `package.json` (см. §3).
 
 Порядок не случайный: каждая следующая задача использует данные и паттерны предыдущей, а отладка в браузере пользователя ограничена по скорости (нельзя гонять тысячи запросов за минуту).

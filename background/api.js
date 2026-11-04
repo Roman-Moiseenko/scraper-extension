@@ -51,3 +51,33 @@ export async function sendCategoryResult(brand, payload) {
     };
     return post('/api/scraper-categories/result', body);
 }
+
+/**
+ * Запросить у сервера следующую ссылку на товар для парсинга деталей.
+ * @param {string} brand
+ * @returns {Promise<{ id?: number, url?: string, done?: boolean }>}
+ */
+export async function fetchNextProductUrl(brand) {
+    return post('/api/scraper-products/next', { brand });
+}
+
+/**
+ * Отправить результат обработки одного товара.
+ * В отличие от категорий — здесь один объект product и нет next_page_url.
+ *
+ * @param {string} brand
+ * @param {{
+ *   id: number,
+ *   product: object|null,
+ *   error: string|null,
+ * }} payload
+ */
+export async function sendProductResult(brand, payload) {
+    const body = {
+        brand,
+        id: payload.id,
+        product: payload.product ?? null,
+        error: payload.error ?? null,
+    };
+    return post('/api/scraper-products/result', body);
+}

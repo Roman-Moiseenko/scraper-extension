@@ -94,3 +94,127 @@ export function extractCategoryPage(html, pageUrl) {
 
     return { products, nextPageUrl };
 }
+
+// ---------- Задача №2: карточка товара ----------
+
+// attribute_list.gender → whom («для кого»)
+const GENDER_TO_WHOM = {
+    U: ['Для всех', 'Для него', 'Для нее'],
+    M: ['Для него'],
+    W: ['Для нее'],
+    K: ['Для ребенка'],
+};
+
+// Убрать Cloudinary-трансформации из URL картинки:
+// .../images/w_500,f_auto,q_auto/<public_id>  →  .../images/<public_id>
+function stripImageTransform(url) {
+    if (!url) return url;
+    return url.replace(/(\/images\/)[^/]+\//, '$1');
+}
+
+function toWeight(value) {
+    if (value === null || value === undefined || value === '') return null;
+    const n = parseFloat(String(value).replace(',', '.'));
+    return Number.isFinite(n) ? n : null;
+}
+
+function extractProductImages(viewList) {
+    if (!Array.isArray(viewList)) return [];
+    const images = [];
+    const seen = new Set();
+    for (const item of viewList) {
+        if (!item || (item.type !== 'standard' && item.type !== 'other')) continue;
+        const url = stripImageTransform(item.image_url);
+        if (!url || seen.has(url)) continue;
+        seen.add(url);
+        images.push(url);
+    }
+    return images;
+}
+
+/**
+ * Распарсить страницу товара в контрактный объект product.
+ * Источник данных: props.pageProps.dehydratedState.queries[0].state.data
+ * @param {string} html
+ * @param {string} pageUrl
+ * @returns {object}
+ */
+export function extractProductPage(html, pageUrl) {
+    const data = extractNextData(html);
+    if (!data) throw new Error('__NEXT_DATA__ не найден');
+
+    const d = data?.props?.pageProps?.dehydratedState?.queries?.[0]?.state?.data;
+    if (!d || !d.id) throw new Error('Данные товара не найдены в dehydratedState.queries[0].state.data');
+
+    const attr = d.attribute_list || {};
+    const pricing = d.pricing_information || {};
+    const desc = d.product_description || {};
+
+    return {
+        id: d.id,
+        name: d.name ?? '',
+        sku: d.id,
+        description: desc.text ?? '',
+        priceSell: pricing.currentPrice ?? null,
+        priceBase: pricing.standard_price ?? null,
+        images: extractProductImages(d.view_list),
+        color: attr.search_color ? [attr.search_color] : [],
+        model: d.model_number ?? '',
+        whom: GENDER_TO_WHOM[attr.gender] || [],
+        material: Array.isArray(attr.base_material) ? attr.base_material : [],
+        url: pageUrl,
+        weight: toWeight(attr.weight),
+        surface: Array.isArray(attr.surface) ? attr.surface : [],
+        sizes: [],
+    };
+}
+
+/**
+ * Распарсить ответ /api/products/{id}/availability.
+ * Рекурсивно собираем объекты с availability_status = IN_STOCK,
+ * у которых есть sku и size.
+ * @param {any} data — уже распарсенный JSON
+ * @param {string} _sku — не используется, оставлен для совместимости сигнатуры
+ * @returns {{ size: string, sku: string, available: boolean, price: null }[]}
+ */
+// Распарсить ответ availability: это может быть чистый JSON (fetchDirect)
+// или HTML с JSON внутри <pre> (fallback через скрытую вкладку).
+function parseAnyJson(text) {
+    if (text && typeof text === 'object') return text;
+    if (typeof text !== 'string') return null;
+    const s = text.trim();
+    try { return JSON.parse(s); } catch {}
+    const doc = new DOMParser().parseFromString(s, 'text/html');
+    const pre = doc.querySelector('pre');
+    if (pre) {
+        try { return JSON.parse(pre.textContent.trim()); } catch {}
+    }
+    try { return JSON.parse(doc.body.innerText.trim()); } catch {}
+    return null;
+}
+
+export function extractAvailability(text, _sku) {
+    const data = parseAnyJson(text);
+    if (!data) return [];
+
+    const sizes = [];
+    const seen = new Set();
+
+    function walk(node) {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) {
+            for (const item of node) walk(item);
+            return;
+        }
+        if (node.availability_status === 'IN_STOCK' && node.sku && node.size) {
+            if (!seen.has(node.sku)) {
+                seen.add(node.sku);
+                sizes.push({ size: node.size, sku: node.sku, available: true, price: null });
+            }
+        }
+        for (const value of Object.values(node)) walk(value);
+    }
+
+    walk(data);
+    return sizes;
+}
