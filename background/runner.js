@@ -188,6 +188,8 @@ async function tickProductDetails(startedAt) {
         return;
     }
 
+    const lang = site.lang ?? null;
+
     for (let i = 0; i < MAX_PAGES_PER_TICK; i++) {
         if (Date.now() - startedAt > TICK_TIME_BUDGET_MS) return;
         if ((await getStatus()) !== 'running') return;
@@ -195,7 +197,7 @@ async function tickProductDetails(startedAt) {
         // 1) запросить у сервера следующую ссылку на товар
         let next;
         try {
-            next = await fetchNextProductUrl(siteKey);
+            next = await fetchNextProductUrl(siteKey, lang);
         } catch (e) {
             await setLastError('next: ' + e.message);
             await setStatus('error');
@@ -211,7 +213,7 @@ async function tickProductDetails(startedAt) {
 
         const reportError = async (message) => {
             try {
-                await sendProductResult(siteKey, { id, product: null, error: message });
+                await sendProductResult(siteKey, { id, lang, product: null, error: message });
             } catch (_) { /* игнорируем */ }
         };
 
@@ -262,7 +264,7 @@ async function tickProductDetails(startedAt) {
 
         // 5) отправить результат на сервер
         try {
-            await sendProductResult(siteKey, { id, product, error: null });
+            await sendProductResult(siteKey, { id, lang, product, error: null });
         } catch (e) {
             await setLastError('result: ' + e.message);
             await setStatus('error');

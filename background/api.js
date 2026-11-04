@@ -55,10 +55,11 @@ export async function sendCategoryResult(brand, payload) {
 /**
  * Запросить у сервера следующую ссылку на товар для парсинга деталей.
  * @param {string} brand
+ * @param {string|null} lang — язык/локаль сайта (для adidas — 'pl')
  * @returns {Promise<{ id?: number, url?: string, done?: boolean }>}
  */
-export async function fetchNextProductUrl(brand) {
-    return post('/api/scraper-products/next', { brand });
+export async function fetchNextProductUrl(brand, lang) {
+    return post('/api/scraper-products/next', { brand, lang: lang ?? null });
 }
 
 /**
@@ -68,6 +69,7 @@ export async function fetchNextProductUrl(brand) {
  * @param {string} brand
  * @param {{
  *   id: number,
+ *   lang: string|null,
  *   product: object|null,
  *   error: string|null,
  * }} payload
@@ -76,6 +78,7 @@ export async function sendProductResult(brand, payload) {
     const body = {
         brand,
         id: payload.id,
+        lang: payload.lang ?? null,
         product: payload.product ?? null,
         error: payload.error ?? null,
     };

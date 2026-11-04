@@ -3,6 +3,7 @@ import { extractCategoryPage, extractProductPage, extractAvailability } from './
 export default {
     key: 'adidas',
     hosts: ['https://www.adidas.pl'],
+    lang: 'pl',
 
     /**
      * @param {string} html

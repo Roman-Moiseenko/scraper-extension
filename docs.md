@@ -78,13 +78,14 @@ extension/
 {
   key: 'adidas',                                       // строковый ключ = brand в API
   hosts: ['https://www.adidas.pl'],                    // для host_permissions манифеста
+  lang: 'pl',                                          // локаль сайта, передаётся в корне API-запросов
 
   parseCategoryPage(html, pageUrl) {
     // → { products: [{sku, url}], nextPageUrl: string|null }
   },
   parseProductPage(html, pageUrl) {
     // → product: { id, name, sku, description, priceSell, priceBase,
-    //              images, color, model, whom, material, url, weight, surface, sizes: [] }
+    //              images, color, model, series, whom, material, url, weight, surface, sizes: [] }
   },
   availabilityUrl(id) {
     // → строка URL эндпоинта наличия (https://www.adidas.pl/api/products/{id}/availability)
@@ -163,7 +164,7 @@ export const API_KEY  = 'tNCq3q4xN9pykuPWts6mrgJ3ydhr2CUmPcguvsXsxLtTLpiF';
 
 ### 5.3. `/api/scraper-products/next` и `/api/scraper-products/result` (задача 2)
 
-`/api/scraper-products/next`: запрос `{ "brand": "adidas" }` → `{ "id": 123, "url": "https://www.adidas.pl/..." }` или `{ "done": true }`.
+`/api/scraper-products/next`: запрос `{ "brand": "adidas", "lang": "pl" }` → `{ "id": 123, "url": "https://www.adidas.pl/..." }` или `{ "done": true }`.
 
 `/api/scraper-products/result`: запрос:
 
@@ -171,6 +172,7 @@ export const API_KEY  = 'tNCq3q4xN9pykuPWts6mrgJ3ydhr2CUmPcguvsXsxLtTLpiF';
 {
   "brand": "adidas",
   "id": 123,
+  "lang": "pl",
   "product": {
     "id": "JI0079",
     "name": "Buty Superstar II",
@@ -180,7 +182,8 @@ export const API_KEY  = 'tNCq3q4xN9pykuPWts6mrgJ3ydhr2CUmPcguvsXsxLtTLpiF';
     "priceBase": 529,
     "images": ["https://assets.adidas.com/images/..."],
     "color": ["Czerń"],
-    "model": "SuperII",
+    "model": "NJG92",
+    "series": "SuperII",
     "whom": ["Для всех", "Для него", "Для нее"],
     "material": ["Cholewka ze skóry"],
     "url": "https://www.adidas.pl/...",
@@ -192,9 +195,11 @@ export const API_KEY  = 'tNCq3q4xN9pykuPWts6mrgJ3ydhr2CUmPcguvsXsxLtTLpiF';
 }
 ```
 
+`lang` передаётся в корне (`next` и `result`) из поля модуля сайта `lang`. Для adidas — `"pl"`.
+
 Семантика: `error != null` → строку не продвигать, оставить для повтора. `next_page_url` не отправляется — в задаче 2 его нет.
 
-Реализация: [`api.js`](background/api.js:60) → `fetchNextProductUrl(brand)`, [`api.js`](background/api.js:75) → `sendProductResult(brand, payload)`.
+Реализация: [`api.js`](background/api.js) → `fetchNextProductUrl(brand, lang)`, [`api.js`](background/api.js) → `sendProductResult(brand, payload)`.
 
 ### 5.4. Будущий эндпоинт (задача 3)
 
@@ -279,7 +284,7 @@ for i in 0..MAX_PAGES_PER_TICK:
   if elapsed > TICK_TIME_BUDGET_MS → return
   if status !== 'running' → return
 
-  next = fetchNextProductUrl(brand)          // POST /api/scraper-products/next
+  next = fetchNextProductUrl(brand, lang)    // POST /api/scraper-products/next
   if next.done → setStatus('done'); return
 
   html = fetchPage(next.url)                 // HTML карточки товара
@@ -292,7 +297,7 @@ for i in 0..MAX_PAGES_PER_TICK:
   product.sizes = sizes
 
   sendProductResult(brand, {                  // POST /api/scraper-products/result
-    id: next.id, product, error: null,
+    id: next.id, lang, product, error: null,
   })
   bumpStats({ pagesProcessed: 1, productsFound: 1 })
 
