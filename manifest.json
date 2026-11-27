@@ -6,6 +6,7 @@
   "permissions": ["storage", "alarms", "scripting", "tabs", "offscreen"],
   "host_permissions": [
     "https://*.adidas.pl/*",
+    "http://127.0.0.1:8000/*",
     "https://127.0.0.1:8000/*"
   ],
   "background": {

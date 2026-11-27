@@ -84,3 +84,26 @@ export async function sendProductResult(brand, payload) {
     };
     return post('/api/scraper-products/result', body);
 }
+
+/**
+ * Отправить результат задачи «цены и наличие размеров».
+ * Контракт бэкенда: { id, brand, priceBase, priceSell, sizes }.
+ *
+ * @param {string} brand
+ * @param {{
+ *   id: number,
+ *   priceBase: number|null,
+ *   priceSell: number|null,
+ *   sizes: {size:string, sku:string, available:boolean, price:number|null}[],
+ * }} payload
+ */
+export async function sendAvailabilityResult(brand, payload) {
+    const body = {
+        id: payload.id,
+        brand,
+        priceBase: payload.priceBase ?? null,
+        priceSell: payload.priceSell ?? null,
+        sizes: payload.sizes ?? [],
+    };
+    return post('/api/scraper-availability/result', body);
+}

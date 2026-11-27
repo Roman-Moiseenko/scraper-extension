@@ -18,6 +18,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
                 case 'parseProductPage':
                     result = site.parseProductPage(msg.html, msg.pageUrl, msg.sku);
                     break;
+                case 'parseProductDetail':
+                    result = site.parseProductDetail(msg.html, msg.pageUrl, msg.sku);
+                    break;
                 case 'parseAvailability':
                     result = site.parseAvailability(msg.html, msg.sku);
                     break;

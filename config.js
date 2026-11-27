@@ -19,7 +19,7 @@ export const TASKS = [
         key: 'availability',
         title: 'Цены и наличие размеров',
         hint: 'Парсинг цены и доступности размеров',
-        implemented: false,
+        implemented: true,
         sites: ['adidas'],
     },
 ];

@@ -1,0 +1,495 @@
+{
+  "type": "INLINE",
+  "product_id": "JQ1978",
+  "product_name": "Buty Grand Court 3.0 Junior",
+  "product_url": "https://www.adidas.pl/buty-grand-court-3.0-junior/JQ1978.html",
+  "model_number": "ONG54",
+  "variations": [
+    {
+      "sku": "JQ1978_520",
+      "variation": "35 1/2",
+      "size": "35 1/2"
+    },
+    {
+      "sku": "JQ1978_530",
+      "variation": "36",
+      "size": "36"
+    },
+    {
+      "sku": "JQ1978_540",
+      "variation": "36 2/3",
+      "size": "36 2/3"
+    },
+    {
+      "sku": "JQ1978_550",
+      "variation": "37 1/3",
+      "size": "37 1/3"
+    },
+    {
+      "sku": "JQ1978_560",
+      "variation": "38",
+      "size": "38"
+    },
+    {
+      "sku": "JQ1978_570",
+      "variation": "38 2/3",
+      "size": "38 2/3"
+    },
+    {
+      "sku": "JQ1978_580",
+      "variation": "39 1/3",
+      "size": "39 1/3"
+    },
+    {
+      "sku": "JQ1978_590",
+      "variation": "40",
+      "size": "40"
+    }
+  ],
+  "partial_response": false,
+  "subtitle": "Dziecięce Sportswear",
+  "color": "Cloud White / Iridescent / Almost Pink",
+  "total_colors": 1,
+  "category": "Sportswear",
+  "original_price": 179,
+  "discount_price": 107.4,
+  "display_currency": "PLN",
+  "badges": [
+    {
+      "type": "CUSTOM",
+      "text": "Black Friday",
+      "subtype": "CUSTOM"
+    }
+  ],
+  "pricing": {
+    "info": [
+      {
+        "value": 107.4,
+        "value_no_vat": 87.32,
+        "type": "SALE",
+        "style": "HIGHLIGHTED"
+      },
+      {
+        "value": 110.98,
+        "type": "LOWEST_LAST",
+        "discount_percentage": -3
+      },
+      {
+        "value": 179,
+        "value_no_vat": 145.53,
+        "type": "ORIGINAL"
+      }
+    ]
+  },
+  "third_party_eligible_options": [],
+  "wishlist_eligible": true,
+  "purchase_limit": 10,
+  "purpose_summary": "Wytrzymałe buty sportowe z niebrudzącą gumową podeszwą dla lepszej przyczepności i trwałości.",
+  "plp_url": "dzieci-buty",
+  "division": "shoes",
+  "gender": "K",
+  "size_category": "shoes",
+  "outlet": true,
+  "collections": [
+    "Affordable Prices",
+    "Szkoła",
+    "Members Only"
+  ],
+  "product_types": [
+    "Sneakersy"
+  ],
+  "sport_ids": [
+    "Lifestyle"
+  ],
+  "features": [],
+  "share_url": "https://adidas.onelink.me/ihha?pid=AppSharePDP&af_dp=adidas%3A%2F%2Fproduct%2FJQ1978&af_web_dp=https%3A%2F%2Fwww.adidas.pl%2F-%2FJQ1978.html&af_og_title=Buty+Grand+Court+3.0+Junior&af_og_image=https%3A%2F%2Fassets.adidas.com%2Fimages%2Fw_600%2Cf_auto%2Cq_auto%2F6abce05717174c3f8d9cdbe45b9bf03e_9366%2FButy_Grand_Court_3.0_Junior_Bialy_JQ1978_01_00_standard.jpg&af_og_description=Stworzone+do+zabawy+i+gry+buty+Grand+Court+3.0+Junior+to+klasyczne+wzornictwo+sportowe+z+nowoczesnymi+akcentami%2C+dzi%C4%99ki+czemu+sprawdz%C4%85+si%C4%99+z...",
+  "description": {
+    "id": "JQ1978",
+    "title": "Buty Grand Court 3.0 Junior",
+    "subtitle": "Wytrzymałe buty sportowe z niebrudzącą gumową podeszwą dla lepszej przyczepności i trwałości.",
+    "text": "Stworzone do zabawy i gry buty Grand Court 3.0 Junior to klasyczne wzornictwo sportowe z nowoczesnymi akcentami, dzięki czemu sprawdzą się zarówno na boisku, jak i poza nim.\n\nRegulowane sznurowadła zapewniają wygodne dopasowanie, umożliwiając dzieciom swobodne poruszanie się podczas aktywności. Niebrudząca gumowa podeszwa zapewnia przyczepność zarówno podczas gry w hali, jak i na świeżym powietrzu, a boczny panel z 3 paskami i logo na uchwycie na pięcie dodają styl dziedzictwa adidas.\n\nNiezależnie od tego, czy biegasz w przerwie, czy spędzasz czas z przyjaciółmi, te klasyczne buty sportowe łączą wygodę i styl, dzięki czemu są idealne do noszenia na co dzień. Stworzone z myślą o wszechstronności i regularnym użytkowaniu przez dzieci, łączą ponadczasowy styl kortowy z jakością adidas.",
+    "image": "https://assets.adidas.com/images/w_500,f_auto,q_auto/25b7100e44c349ffa9590b6df0905175_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978.jpg",
+    "color": "Cloud White / Iridescent / Almost Pink",
+    "bullets": [
+      "Standardowe dopasowanie",
+      "Sznurowane",
+      "Cholewka: Materiał Tekstylny / Inne Materiały",
+      "Podszewka: Materiał Tekstylny",
+      "Podeszwa Zewnętrzna: Inne Materiały",
+      "Panel boczny z 3 paskami",
+      "Logo Sportswear na uchwycie na pięcie",
+      "Niebrudząca gumowa podeszwa zewnętrzna"
+    ],
+    "highlights": [],
+    "legal_information": []
+  },
+  "material_care": {
+    "care": {
+      "instructions": [],
+      "extra_instructions": []
+    }
+  },
+  "_embedded": {
+    "thumbnail_image": {
+      "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/a59be92d9160442ba3fabcfe0ea01f4a_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_00_plp_standard.jpg"
+    },
+    "color_variations": [
+      {
+        "type": "INLINE",
+        "product_id": "JQ1978",
+        "product_name": "Buty Grand Court 3.0 Junior",
+        "model_number": "ONG54",
+        "partial_response": true,
+        "product_url": "https://www.adidas.pl/buty-grand-court-3.0-junior/JQ1978.html",
+        "color": "Cloud White / Iridescent / Almost Pink",
+        "_embedded": {
+          "thumbnail_image": {
+            "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/a59be92d9160442ba3fabcfe0ea01f4a_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_00_plp_standard.jpg"
+          }
+        },
+        "_links": {
+          "self": {
+            "href": "/gw/prd/details/JQ1978/detail",
+            "methods": [
+              "get"
+            ]
+          }
+        }
+      }
+    ],
+    "gallery_media": [
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/6abce05717174c3f8d9cdbe45b9bf03e_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_01_00_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/6abce05717174c3f8d9cdbe45b9bf03e_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_01_00_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Side Lateral Center View",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      },
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/eb0ce7dddd554bc1ba2ec45a4c9b74a1_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_02_standard_hover.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/eb0ce7dddd554bc1ba2ec45a4c9b74a1_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_02_standard_hover.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Top Portrait View",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      },
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/12e68a7219574c138c7c766911e570aa_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_03_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/12e68a7219574c138c7c766911e570aa_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_03_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Bottom View",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      },
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/25b7100e44c349ffa9590b6df0905175_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_04_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/25b7100e44c349ffa9590b6df0905175_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_04_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Front Lateral Top View",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      },
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/d01bb8192939475db215fc5932311285_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_05_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/d01bb8192939475db215fc5932311285_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_05_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Back Lateral Top View",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      },
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/36cb48ce6ae8483c9a4122f8408f0294_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_06_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/36cb48ce6ae8483c9a4122f8408f0294_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_06_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Side Medial Center View",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      },
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/543c0b83155e4d81ae9fd2e47658da46_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_09_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/543c0b83155e4d81ae9fd2e47658da46_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_09_standard.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Mirrored Pair View",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      },
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/d2e95649df7346a2894b546857b75199_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_41_detail.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/d2e95649df7346a2894b546857b75199_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_41_detail.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Detail View 1",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      },
+      {
+        "type": "image",
+        "small": {
+          "href": "https://assets.adidas.com/images/w_600,f_auto,q_auto/b90c0de0147440e4885fea1862bfe838_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_42_detail.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "large": {
+          "href": "https://assets.adidas.com/images/w_1200,f_auto,q_auto/b90c0de0147440e4885fea1862bfe838_9366/Buty_Grand_Court_3.0_Junior_Bialy_JQ1978_42_detail.jpg",
+          "methods": [
+            "get"
+          ]
+        },
+        "metadata": {
+          "view": "Detail View 2",
+          "style": "Standard",
+          "usage": "eCommerce",
+          "ai_generated": false
+        },
+        "size_and_fit_information": []
+      }
+    ],
+    "content": {
+      "native": {
+        "reviews": {
+          "href": "/gw/prd/reviews/JQ1978/statistics/ONG54",
+          "methods": [
+            "get"
+          ]
+        }
+      },
+      "latte": {
+        "pdp_top_message": {
+          "href": "/gw/re/placeholder/pdp/top?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_message": {
+          "href": "/gw/re/placeholder/pdp/main?product_id=JQ1978&callout_id=pdp-promo-commercial_moments-inline&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_callout": {
+          "href": "/gw/re/placeholder/pdp/callout?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_recommendations_yaml": {
+          "href": "/gw/re/placeholder/pdp/ymal-recommendations?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_recommendations_ctl": {
+          "href": "/gw/re/placeholder/pdp/ctl-recommendations?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_recommendations_oab": {
+          "href": "/gw/re/placeholder/pdp/oab-recommendations?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_recommendations_distinct": {
+          "href": "/gw/re/placeholder/pdp/distinct-recommendations?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_recently_browsed": {
+          "href": "/gw/re/placeholder/pdp/recently-browsed?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_style_looks": {
+          "href": "/gw/re/placeholder/pdp/style-looks?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_collection_wayfinding": {
+          "href": "/gw/re/placeholder/pdp/collection-wayfinding?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_collection_product_portfolio": {
+          "href": "/gw/re/placeholder/pdp/collection-product-portfolio?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        },
+        "pdp_product_story": {
+          "href": "/gw/re/placeholder/pdp/product-story?product_id=JQ1978&product_type=inline",
+          "methods": [
+            "get"
+          ]
+        }
+      }
+    }
+  },
+  "_links": {
+    "self": {
+      "href": "/gw/prd/details/JQ1978/detail",
+      "methods": [
+        "get"
+      ]
+    },
+    "payment_methods": {
+      "href": "/gw-api/v2/products/payment-methods",
+      "methods": [
+        "get"
+      ]
+    },
+    "offer_effects": {
+      "href": "/gw/membership/products/JQ1978/effects?price=107.4",
+      "methods": [
+        "get"
+      ]
+    },
+    "social_proof": {
+      "href": "/gw/prd/details/JQ1978/social-proof/ONG54",
+      "methods": [
+        "get"
+      ]
+    },
+    "stock": {
+      "href": "/gw/stc/inline/products/JQ1978/stock",
+      "methods": [
+        "get"
+      ]
+    },
+    "product_size_guide": {
+      "href": "/gw/prd/details/JQ1978/size-guide",
+      "methods": [
+        "get"
+      ]
+    },
+    "voucher_eligibility": {
+      "href": "/gw/membership/vouchers/available",
+      "methods": [
+        "get"
+      ]
+    },
+    "terms_and_conditions": {
+      "href": "https://www.adidas.pl/terms_and_conditions",
+      "methods": [
+        "get"
+      ]
+    }
+  }
+}
