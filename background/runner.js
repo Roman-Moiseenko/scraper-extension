@@ -110,6 +110,9 @@ async function tickListProducts(startedAt) {
 
         const { id, url } = next;
 
+        // Лог цикла: бренд => ссылка на категорию
+        console.log(`[list] ${siteKey} => ${url}`);
+
         // 2) скачать HTML (fetch → fallback hidden tab)
         let html;
         try {
@@ -150,19 +153,28 @@ async function tickListProducts(startedAt) {
         }
 
         // 4) отправить результат на сервер
+        const payload = {
+            id,
+            products: parsed.products,
+            is_last_page: !parsed.nextPageUrl,
+            next_page_url: parsed.nextPageUrl,
+            error: null,
+        };
+
+        // Лог цикла: список товаров (json, который отправляем)
+        console.log(`[list] products (отправляем): ${JSON.stringify(payload.products)}`);
+
+        let serverResult;
         try {
-            await sendCategoryResult(siteKey, {
-                id,
-                products: parsed.products,
-                is_last_page: !parsed.nextPageUrl,
-                next_page_url: parsed.nextPageUrl,
-                error: null,
-            });
+            serverResult = await sendCategoryResult(siteKey, payload);
         } catch (e) {
             await setLastError('result: ' + e.message);
             await setStatus('error');
             return;
         }
+
+        // Лог цикла: результат возврата от сервера
+        console.log(`[list] result: ${JSON.stringify(serverResult)}`);
 
         // 5) обновить локальные счётчики
         await bumpStats({
@@ -301,8 +313,21 @@ async function tickAvailability(startedAt) {
 
     const lang = site.lang ?? null;
 
+    // Сводная статистика замера времени за tick (мс, суммарно по всем товарам)
+    const timing = {
+        count: 0,
+        priceFetchMs: 0,
+        priceParseMs: 0,
+        availFetchMs: 0,
+        availParseMs: 0,
+    };
+
     for (let i = 0; i < MAX_PAGES_PER_TICK; i++) {
         if (Date.now() - startedAt > TICK_TIME_BUDGET_MS) return;
+
+        // Stop: не запрашиваем следующую запись (/next), если процесс остановлен.
+        // Уже полученная запись дообрабатывается и отправляется ниже,
+        // а следующая итерация сюда не дойдёт.
         if ((await getStatus()) !== 'running') return;
 
         // 1) запросить у сервера следующую ссылку на товар
@@ -335,6 +360,8 @@ async function tickAvailability(startedAt) {
         }
 
         // 2) детали товара: цена + попытка найти IN_STOCK в том же ответе
+        // Замер: запрос цены (fetch detail + parseProductDetail)
+        const tPriceFetchStart = performance.now();
         let detailText;
         try {
             detailText = await fetchPage(site.detailUrl(sku));
@@ -343,9 +370,11 @@ async function tickAvailability(startedAt) {
             await setStatus('error');
             return;
         }
+        const priceFetchMs = performance.now() - tPriceFetchStart;
 
         let priceBase = null;
         let priceSell = null;
+        const tPriceParseStart = performance.now();
         try {
             const detail = await parseInOffscreen(siteKey, 'parseProductDetail', { html: detailText, pageUrl: url, sku });
             priceBase = detail?.priceBase ?? null;
@@ -355,18 +384,31 @@ async function tickAvailability(startedAt) {
             await setStatus('error');
             return;
         }
+        const priceParseMs = performance.now() - tPriceParseStart;
 
         // 3) наличие размеров: пробуем IN_STOCK из detail, иначе cached/availability
+        // Замер: запрос доступности (parse из detail + опционально fetch cached/availability + parse)
         let sizes = [];
+        let availFetchMs = 0;
+        let availParseMs = 0;
         try {
             if (typeof site.parseAvailability === 'function') {
+                const tAvailParseStart = performance.now();
                 sizes = await parseInOffscreen(siteKey, 'parseAvailability', { html: detailText, sku });
+                availParseMs += performance.now() - tAvailParseStart;
+
                 if (sizes.length === 0) {
                     const cachedUrl = typeof site.cachedAvailabilityUrl === 'function'
                         ? site.cachedAvailabilityUrl(sku)
                         : site.availabilityUrl(sku);
+
+                    const tAvailFetchStart = performance.now();
                     const availText = await fetchPage(cachedUrl);
+                    availFetchMs = performance.now() - tAvailFetchStart;
+
+                    const tAvailParse2Start = performance.now();
                     sizes = await parseInOffscreen(siteKey, 'parseAvailability', { html: availText, sku });
+                    availParseMs += performance.now() - tAvailParse2Start;
                 }
             }
         } catch (e) {
@@ -374,6 +416,17 @@ async function tickAvailability(startedAt) {
             await setStatus('error');
             return;
         }
+
+        timing.count += 1;
+        timing.priceFetchMs += priceFetchMs;
+        timing.priceParseMs += priceParseMs;
+        timing.availFetchMs += availFetchMs;
+        timing.availParseMs += availParseMs;
+
+        console.log(
+            `[tick] availability ${sku}: цена ${priceFetchMs.toFixed(0)}ms fetch + ${priceParseMs.toFixed(0)}ms parse, ` +
+            `доступность ${availFetchMs.toFixed(0)}ms fetch + ${availParseMs.toFixed(0)}ms parse`
+        );
 
         // 4) отправить результат на сервер
         try {
@@ -390,8 +443,17 @@ async function tickAvailability(startedAt) {
             productsFound: 1,
         });
 
-        // 6) пауза
+        // 6) пауза. Если нажат Stop — выходим сразу, следующую запись не берём.
+        if ((await getStatus()) !== 'running') return;
         await sleep(randomDelay());
+    }
+
+    if (timing.count > 0) {
+        console.log(
+            `[tick] availability: обработано ${timing.count} товаров, среднее на товар — ` +
+            `цена ${(timing.priceFetchMs / timing.count).toFixed(0)}ms fetch + ${(timing.priceParseMs / timing.count).toFixed(0)}ms parse, ` +
+            `доступность ${(timing.availFetchMs / timing.count).toFixed(0)}ms fetch + ${(timing.availParseMs / timing.count).toFixed(0)}ms parse`
+        );
     }
 }
 
