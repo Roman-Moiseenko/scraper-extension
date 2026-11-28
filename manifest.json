@@ -3,7 +3,7 @@
   "name": "Scraper — Product List",
   "version": "1.0.0",
   "description": "Сбор списка товаров по категориям",
-  "permissions": ["storage", "alarms", "scripting", "tabs", "offscreen"],
+  "permissions": ["storage", "alarms", "scripting", "tabs", "offscreen", "downloads"],
   "host_permissions": [
     "https://*.adidas.pl/*",
     "http://127.0.0.1:8000/*",

@@ -1,5 +1,6 @@
 import { fetchNextCategoryUrl, sendCategoryResult, fetchNextProductUrl, sendProductResult, sendAvailabilityResult } from './api.js';
 import { parseInOffscreen } from './parser.js';
+import { downloadJsonFile } from './logger.js';
 import { fetchPage } from './fetcher.js';
 import {
     getSite,
@@ -110,9 +111,6 @@ async function tickListProducts(startedAt) {
 
         const { id, url } = next;
 
-        // Лог цикла: бренд => ссылка на категорию
-        console.log(`[list] ${siteKey} => ${url}`);
-
         // 2) скачать HTML (fetch → fallback hidden tab)
         let html;
         try {
@@ -161,9 +159,6 @@ async function tickListProducts(startedAt) {
             error: null,
         };
 
-        // Лог цикла: список товаров (json, который отправляем)
-        console.log(`[list] products (отправляем): ${JSON.stringify(payload.products)}`);
-
         let serverResult;
         try {
             serverResult = await sendCategoryResult(siteKey, payload);
@@ -173,8 +168,21 @@ async function tickListProducts(startedAt) {
             return;
         }
 
-        // Лог цикла: результат возврата от сервера
-        console.log(`[list] result: ${JSON.stringify(serverResult)}`);
+        // сохранить лог цикла в файл (папка Downloads)
+        try {
+            await downloadJsonFile(
+                `scraper-category-${siteKey}-${id}-${Date.now()}.json`,
+                {
+                    brand: siteKey,
+                    category_url: url,
+                    products: payload.products,
+                    result: serverResult,
+                },
+            );
+        } catch (e) {
+            // скачивание лога не должно ронять парсинг
+            console.warn('[list] log download: ' + e.message);
+        }
 
         // 5) обновить локальные счётчики
         await bumpStats({

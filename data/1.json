@@ -1,0 +1,452 @@
+{
+  "meta": {
+    "code": 200
+  },
+  "data": {
+    "responses": [
+      {
+        "requestId": "119176925",
+        "actions": [
+          {
+            "isControl": false,
+            "actionId": 5273927,
+            "impressionReporting": [
+              {
+                "experience_id": 1905849,
+                "experience_label": "AA-Logged-out-visitors_1905849",
+                "experience_name": "AA - Logged out visitors - perpetual",
+                "experience_type": "100% Experience",
+                "variant_label": "Experiment",
+                "is_control": false,
+                "control_allocation": 0.0,
+                "has_targets": true,
+                "tags": [
+                  "ContentFlow",
+                  "LoggedOut"
+                ]
+              }
+            ],
+            "json": {
+              "test_type": "CF",
+              "test_name": "LoggedInStatus",
+              "test_variant": "loggedOut",
+              "test_component": "multiple"
+            },
+            "actionType": "monetate:action:OmnichannelJson"
+          },
+          {
+            "isControl": false,
+            "actionId": 6048708,
+            "impressionReporting": [
+              {
+                "experience_id": 2169845,
+                "experience_label": "ATP9319-BFMember-Panel-Main_2169845",
+                "experience_name": "ATP-9319 - BF-Member Panel - Main Phase",
+                "experience_type": "100% Experience",
+                "variant_label": "Experiment",
+                "is_control": false,
+                "control_allocation": 0.0,
+                "has_targets": false,
+                "tags": []
+              }
+            ],
+            "json": {
+              "test_name": "MEMBERSHIP_SIDE_PANEL_CONFIGURABLE_TILE",
+              "extra_data": {
+                "title": "Do 50% taniej",
+                "description": "Czas na zakupy na wyprzeda\u017cy Black Friday.",
+                "url": "https://www.adidas.pl/black_friday",
+                "openInNewTab": "false"
+              }
+            },
+            "actionType": "monetate:action:OmnichannelJson"
+          },
+          {
+            "isControl": false,
+            "impressionReporting": [
+              {
+                "experience_id": 2168314,
+                "experience_label": "100-ATP8482-Selling-Fast_2168314",
+                "experience_name": "100% ATP-8482 - Selling Fast Emoji Badge Test on PLP & PDP V9",
+                "experience_type": "100% Experience",
+                "variant_label": "Experiment",
+                "is_control": false,
+                "control_allocation": 0.0,
+                "has_targets": true,
+                "tags": []
+              }
+            ],
+            "data": {
+              "IF6490": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "B75806": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "HP5054": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "DB3021": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "HP5055": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "HP4535": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JR2121": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IF7087": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "B75807": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IH3979": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "BD7633": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JI0453": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "HP4525": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KZ6703": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KZ6705": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JI0079": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KK2801": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JI2734": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KI2194": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KI2971": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "CQ2809": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JP8726": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JR0891": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "HP4534": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "M20325": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KK2802": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "ID1481": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KI2179": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "M20324": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KI2970": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KD8315": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LI0020": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IA4455": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LG3958": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KA3549": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IA4457": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KA3530": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LD1615": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JZ9138": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LF1058": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KD7976": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KY4247": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IA4437": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LD4013": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LD1613": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IA4439": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KT5042": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KT5048": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LH1921": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LI2864": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LE8306": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LE8308": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KT8319": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LD4014": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KV5403": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KD8312": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LD4008": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LF1057": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LD9301": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LG3959": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KE5498": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KE5499": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KH1557": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "MF1666": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KC9626": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JZ0530": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KH1556": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LE4249": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IJ5619": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KQ9033": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KC9633": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KG7538": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KG5754": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LI2593": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KS5513": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "GC6333": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JV7410": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IJ5627": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JZ0523": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LI2591": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KG7591": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KT1996": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KE9765": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IC1301": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KR6755": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "KA0075": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "HT3447": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "LI2592": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "JZ0532": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              },
+              "IC1299": {
+                "badgeStyle": "custom",
+                "badgeText": "Szybko si\u0119 wyprzedaje\u26a1"
+              }
+            },
+            "json": [
+              "IF6490",
+              "BD7633",
+              "IF7087"
+            ],
+            "actionType": "monetate:action:GlobalApiAction"
+          }
+        ]
+      }
+    ]
+  }
+}
