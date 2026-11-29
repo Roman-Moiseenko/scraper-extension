@@ -1,4 +1,4 @@
-import { fetchNextCategoryUrl, sendCategoryResult, fetchNextProductUrl, sendProductResult, sendAvailabilityResult } from './api.js';
+import { fetchNextCategoryUrl, sendCategoryResult, fetchNextProductUrl, sendProductResult, fetchNextAvailableUrl, sendAvailabilityResult } from './api.js';
 import { parseInOffscreen } from './parser.js';
 import { downloadJsonFile } from './logger.js';
 import { fetchPage } from './fetcher.js';
@@ -308,7 +308,7 @@ async function tickProductDetails(startedAt) {
     }
 }
 
-// ---------- Задача №3: цены и наличие размеров ----------
+// ---------- Задача №3: наличие размеров ----------
 async function tickAvailability(startedAt) {
     const siteKey = await getSite();
     const site = getSiteModule(siteKey);
@@ -324,8 +324,6 @@ async function tickAvailability(startedAt) {
     // Сводная статистика замера времени за tick (мс, суммарно по всем товарам)
     const timing = {
         count: 0,
-        priceFetchMs: 0,
-        priceParseMs: 0,
         availFetchMs: 0,
         availParseMs: 0,
     };
@@ -341,7 +339,7 @@ async function tickAvailability(startedAt) {
         // 1) запросить у сервера следующую ссылку на товар
         let next;
         try {
-            next = await fetchNextProductUrl(siteKey, lang);
+            next = await fetchNextAvailableUrl(siteKey, lang);
         } catch (e) {
             await setLastError('next: ' + e.message);
             await setStatus('error');
@@ -361,64 +359,28 @@ async function tickAvailability(startedAt) {
             return;
         }
 
-        if (typeof site.detailUrl !== 'function' || typeof site.parseProductDetail !== 'function') {
-            await setLastError('Сайт не поддерживает парсинг деталей через API');
+        if (typeof site.parseAvailability !== 'function') {
+            await setLastError('Сайт не поддерживает парсинг доступности');
             await setStatus('error');
             return;
         }
 
-        // 2) детали товара: цена + попытка найти IN_STOCK в том же ответе
-        // Замер: запрос цены (fetch detail + parseProductDetail)
-        const tPriceFetchStart = performance.now();
-        let detailText;
-        try {
-            detailText = await fetchPage(site.detailUrl(sku));
-        } catch (e) {
-            await setLastError('detail: ' + e.message);
-            await setStatus('error');
-            return;
-        }
-        const priceFetchMs = performance.now() - tPriceFetchStart;
+        // 2) доступность размеров: cached/availability (только IN_STOCK, цена не проверяется)
+        const cachedUrl = typeof site.cachedAvailabilityUrl === 'function'
+            ? site.cachedAvailabilityUrl(sku)
+            : site.availabilityUrl(sku);
 
-        let priceBase = null;
-        let priceSell = null;
-        const tPriceParseStart = performance.now();
-        try {
-            const detail = await parseInOffscreen(siteKey, 'parseProductDetail', { html: detailText, pageUrl: url, sku });
-            priceBase = detail?.priceBase ?? null;
-            priceSell = detail?.priceSell ?? null;
-        } catch (e) {
-            await setLastError('detail parse: ' + e.message);
-            await setStatus('error');
-            return;
-        }
-        const priceParseMs = performance.now() - tPriceParseStart;
-
-        // 3) наличие размеров: пробуем IN_STOCK из detail, иначе cached/availability
-        // Замер: запрос доступности (parse из detail + опционально fetch cached/availability + parse)
         let sizes = [];
         let availFetchMs = 0;
         let availParseMs = 0;
         try {
-            if (typeof site.parseAvailability === 'function') {
-                const tAvailParseStart = performance.now();
-                sizes = await parseInOffscreen(siteKey, 'parseAvailability', { html: detailText, sku });
-                availParseMs += performance.now() - tAvailParseStart;
+            const tAvailFetchStart = performance.now();
+            const availText = await fetchPage(cachedUrl);
+            availFetchMs = performance.now() - tAvailFetchStart;
 
-                if (sizes.length === 0) {
-                    const cachedUrl = typeof site.cachedAvailabilityUrl === 'function'
-                        ? site.cachedAvailabilityUrl(sku)
-                        : site.availabilityUrl(sku);
-
-                    const tAvailFetchStart = performance.now();
-                    const availText = await fetchPage(cachedUrl);
-                    availFetchMs = performance.now() - tAvailFetchStart;
-
-                    const tAvailParse2Start = performance.now();
-                    sizes = await parseInOffscreen(siteKey, 'parseAvailability', { html: availText, sku });
-                    availParseMs += performance.now() - tAvailParse2Start;
-                }
-            }
+            const tAvailParseStart = performance.now();
+            sizes = await parseInOffscreen(siteKey, 'parseAvailability', { html: availText, sku });
+            availParseMs = performance.now() - tAvailParseStart;
         } catch (e) {
             await setLastError('availability: ' + e.message);
             await setStatus('error');
@@ -426,32 +388,29 @@ async function tickAvailability(startedAt) {
         }
 
         timing.count += 1;
-        timing.priceFetchMs += priceFetchMs;
-        timing.priceParseMs += priceParseMs;
         timing.availFetchMs += availFetchMs;
         timing.availParseMs += availParseMs;
 
         console.log(
-            `[tick] availability ${sku}: цена ${priceFetchMs.toFixed(0)}ms fetch + ${priceParseMs.toFixed(0)}ms parse, ` +
-            `доступность ${availFetchMs.toFixed(0)}ms fetch + ${availParseMs.toFixed(0)}ms parse`
+            `[tick] availability ${sku}: доступность ${availFetchMs.toFixed(0)}ms fetch + ${availParseMs.toFixed(0)}ms parse`
         );
 
-        // 4) отправить результат на сервер
+        // 3) отправить результат на сервер (цена не проверяется → null)
         try {
-            await sendAvailabilityResult(siteKey, { id, priceBase, priceSell, sizes });
+            await sendAvailabilityResult(siteKey, { id, priceBase: null, priceSell: null, sizes });
         } catch (e) {
             await setLastError('result: ' + e.message);
             await setStatus('error');
             return;
         }
 
-        // 5) обновить локальные счётчики
+        // 4) обновить локальные счётчики
         await bumpStats({
             pagesProcessed: 1,
             productsFound: 1,
         });
 
-        // 6) пауза. Если нажат Stop — выходим сразу, следующую запись не берём.
+        // 5) пауза. Если нажат Stop — выходим сразу, следующую запись не берём.
         if ((await getStatus()) !== 'running') return;
         await sleep(randomDelay());
     }
@@ -459,7 +418,6 @@ async function tickAvailability(startedAt) {
     if (timing.count > 0) {
         console.log(
             `[tick] availability: обработано ${timing.count} товаров, среднее на товар — ` +
-            `цена ${(timing.priceFetchMs / timing.count).toFixed(0)}ms fetch + ${(timing.priceParseMs / timing.count).toFixed(0)}ms parse, ` +
             `доступность ${(timing.availFetchMs / timing.count).toFixed(0)}ms fetch + ${(timing.availParseMs / timing.count).toFixed(0)}ms parse`
         );
     }

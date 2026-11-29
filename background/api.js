@@ -63,6 +63,16 @@ export async function fetchNextProductUrl(brand, lang) {
 }
 
 /**
+ * Запросить у сервера следующую ссылку на товар для проверки наличия размеров.
+ * @param {string} brand
+ * @param {string|null} lang — язык/локаль сайта (для adidas — 'pl')
+ * @returns {Promise<{ id?: number, url?: string, done?: boolean }>}
+ */
+export async function fetchNextAvailableUrl(brand, lang) {
+    return post('/api/scraper-available/next', { brand, lang: lang ?? null });
+}
+
+/**
  * Отправить результат обработки одного товара.
  * В отличие от категорий — здесь один объект product и нет next_page_url.
  *
@@ -86,7 +96,7 @@ export async function sendProductResult(brand, payload) {
 }
 
 /**
- * Отправить результат задачи «цены и наличие размеров».
+ * Отправить результат задачи «наличие размеров».
  * Контракт бэкенда: { id, brand, priceBase, priceSell, sizes }.
  *
  * @param {string} brand
@@ -105,5 +115,5 @@ export async function sendAvailabilityResult(brand, payload) {
         priceSell: payload.priceSell ?? null,
         sizes: payload.sizes ?? [],
     };
-    return post('/api/scraper-availability/result', body);
+    return post('/api/scraper-available/result', body);
 }

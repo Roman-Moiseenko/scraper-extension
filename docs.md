@@ -40,7 +40,7 @@ extension/
 │   ├── state.js                  ← chrome.storage.local: site, task, status, stats, last_error
 │   ├── api.js                    ← клиент Laravel API (fetch + X-Api-Key)
 │   ├── fetcher.js                ← fetchPage(url): fetch → fallback hidden tab
-│   └── runner.js                 ← tick(), tickListProducts(), tickProductDetails(), ensureAlarm()
+│   └── runner.js                 ← tick(), tickListProducts(), tickProductDetails(), tickAvailability(), ensureAlarm()
 ├── sites/
 │   ├── index.js                  ← реестр MODULES, export getSiteModule(key)
 │   └── adidas/
@@ -215,24 +215,28 @@ export const API_KEY  = 'tNCq3q4xN9pykuPWts6mrgJ3ydhr2CUmPcguvsXsxLtTLpiF';
 
 Реализация: [`api.js`](background/api.js) → `fetchNextProductUrl(brand, lang)`, [`api.js`](background/api.js) → `sendProductResult(brand, payload)`.
 
-### 5.4. `/api/scraper-availability/result` (задача 3)
+### 5.4. `/api/scraper-available/next` и `/api/scraper-available/result` (задача 3)
 
-Задача «Цены и наличие размеров» использует ту же очередь товаров, что и задача 2 (`POST /api/scraper-products/next`).
+`/api/scraper-available/next`: запрос `{ "brand": "adidas", "lang": "pl" }` → `{ "id": 123, "url": "https://www.adidas.pl/..." }` или `{ "done": true }`.
 
-Запрос результата:
+Алгоритм — как у задачи 2: получить ссылку → спарсить доступность → отправить результат → по циклу. Цена на этом этапе не проверяется и передаётся как `null`.
+
+`/api/scraper-available/result`: запрос:
 ```json
 {
   "id": 123,
   "brand": "adidas",
-  "priceBase": 179,
-  "priceSell": 107.4,
+  "priceBase": null,
+  "priceSell": null,
   "sizes": [{ "size": "35 1/2", "sku": "JQ1978_520", "available": true, "price": null }]
 }
 ```
 
-- `id` — `scraper_products.id` (очередь), `brand` — ключ сайта;
-- `priceBase` ← `original_price` из detail, `priceSell` ← `discount_price` из detail (обе nullable);
+- `id` — id строки очереди доступности, `brand` — ключ сайта;
+- `priceBase`/`priceSell` — всегда `null` (этап проверяет только доступность);
 - `sizes` — формат как `product.sizes` в `/api/scraper-products/result`, только размеры с `availability_status = IN_STOCK`; `price` в размере всегда `null` (в availability-ответе цены нет).
+
+Реализация: [`api.js`](background/api.js) → `fetchNextAvailableUrl(brand, lang)`, [`api.js`](background/api.js) → `sendAvailabilityResult(brand, payload)`.
 
 ---
 
@@ -344,30 +348,23 @@ for i in 0..MAX_PAGES_PER_TICK:
 
 При ошибке `fetch`/`parse` — `sendProductResult` с `product: null` и `error: message`, чтобы строка не залипла. Ошибка `availability` некритична: товар отправляется без размеров, в SW-консоль пишется `[tick] availability: ...`.
 
-`tickAvailability(startedAt)` ([`runner.js`](background/runner.js:292)):
+`tickAvailability(startedAt)` ([`runner.js`](background/runner.js:312)):
 
 ```
 for i in 0..MAX_PAGES_PER_TICK:
   if elapsed > TICK_TIME_BUDGET_MS → return
   if status !== 'running' → return
 
-  next = fetchNextProductUrl(brand, lang)    // POST /api/scraper-products/next
+  next = fetchNextAvailableUrl(brand, lang)   // POST /api/scraper-available/next
   if next.done → setStatus('done'); return
 
   sku = site.skuFromUrl(next.url)
 
-  detailText = fetchPage(site.detailUrl(sku))       // цена + попытка найти IN_STOCK
-  detail = site.parseProductDetail(detailText, next.url)
-  priceBase = detail.priceBase    // original_price
-  priceSell = detail.priceSell    // discount_price
+  text = fetchPage(site.cachedAvailabilityUrl(sku))   // только доступность
+  sizes = site.parseAvailability(text, sku)           // только availability_status = IN_STOCK
 
-  sizes = site.parseAvailability(detailText, sku)   // в detail нет IN_STOCK → []
-  if sizes.length === 0:
-      text = fetchPage(site.cachedAvailabilityUrl(sku))   // fallback на cached/availability
-      sizes = site.parseAvailability(text, sku)
-
-  sendAvailabilityResult(brand, {              // POST /api/scraper-availability/result
-    id: next.id, priceBase, priceSell, sizes,
+  sendAvailabilityResult(brand, {              // POST /api/scraper-available/result
+    id: next.id, priceBase: null, priceSell: null, sizes,
   })
   bumpStats({ pagesProcessed: 1, productsFound: 1 })
 
@@ -426,16 +423,16 @@ for i in 0..MAX_PAGES_PER_TICK:
 
 1. [`config.js`](config.js:3) — `availability.implemented = true`.
 2. [`runner.js`](background/runner.js:65) — ветка `case 'availability'` вызывает `await tickAvailability(startedAt)`.
-3. [`runner.js`](background/runner.js:292) — `tickAvailability(startedAt)`:
-   - `fetchNextProductUrl(brand, lang)` → `{id, url}` из очереди товаров;
+3. [`runner.js`](background/runner.js:312) — `tickAvailability(startedAt)`:
+   - `fetchNextAvailableUrl(brand, lang)` → `{id, url}` из очереди доступности;
    - `site.skuFromUrl(url)` → код товара;
-   - `fetchPage(site.detailUrl(sku))` + `site.parseProductDetail(...)` → `priceBase`/`priceSell`;
-   - `site.parseAvailability(detailText, sku)` → если в detail нет `IN_STOCK`, fallback на `site.cachedAvailabilityUrl(sku)`;
-   - `sendAvailabilityResult(brand, ...)` → `POST /api/scraper-availability/result`;
+   - `fetchPage(site.cachedAvailabilityUrl(sku))` → только доступность;
+   - `site.parseAvailability(text, sku)` → только `availability_status = IN_STOCK`;
+   - `sendAvailabilityResult(brand, { id, priceBase: null, priceSell: null, sizes })` → `POST /api/scraper-available/result`;
    - `bumpStats`.
-4. [`api.js`](background/api.js:100) — `sendAvailabilityResult(brand, payload)`.
-5. [`sites/adidas/index.js`](sites/adidas/index.js) — `detailUrl`, `parseProductDetail`, `cachedAvailabilityUrl`, `skuFromUrl`.
-6. Бэкенд — эндпоинт `POST /api/scraper-availability/result` с DTO `{id, brand, priceBase, priceSell, sizes}`.
+4. [`api.js`](background/api.js) — `fetchNextAvailableUrl(brand, lang)`, `sendAvailabilityResult(brand, payload)`.
+5. [`sites/adidas/index.js`](sites/adidas/index.js) — `cachedAvailabilityUrl`, `skuFromUrl`, `parseAvailability` (задача 3); `detailUrl`/`parseProductDetail` используются задачей 2.
+6. Бэкенд — эндпоинты `POST /api/scraper-available/next` и `POST /api/scraper-available/result` с DTO `{id, brand, priceBase, priceSell, sizes}`.
 
 Важно: задачи 1, 2 и 3 независимы — их можно запускать в любой момент, у них разные очереди на бэкенде. Пользователь в popup выбирает задачу, которая сейчас нужна.
 
@@ -483,7 +480,7 @@ import('./runner.js').then(m => m.tick())       // прогнать tick без 
 ## 14. Приоритеты следующего агента
 
 1. **Проверить задачу 2 (product-details) на adidas** — прогон через новый detail-эндпоинт, корректность полей `product` и `sizes`.
-2. **Проверить задачу 3 (availability) на adidas** — прогон, корректность `priceBase`/`priceSell`/`sizes` (в availability-ответе цены нет, только `IN_STOCK`).
+2. **Проверить задачу 3 (availability) на adidas** — прогон через `/api/scraper-available/*`, корректность `sizes` (цена всегда `null`).
 3. **Добавить salomon** — если adidas работает, второй сайт — это копипаст с новыми селекторами, проверит расширяемость контракта (category + product + availability).
 4. **Вычистить мусор** — удалить [`background.js`](background.js:1), `content/`, `lib/messaging.js`, при необходимости `package.json` (см. §3).
 

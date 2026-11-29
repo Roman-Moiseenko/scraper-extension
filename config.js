@@ -1,4 +1,4 @@
-export const API_BASE = 'http://127.0.0.1:8000';
+export const API_BASE = 'https://sport-shopper.ru'; //http://127.0.0.1:8000  https://sport-shopper.ru
 export const API_KEY  = 'tNCq3q4xN9pykuPWts6mrgJ3ydhr2CUmPcguvsXsxLtTLpiF';
 export const TASKS = [
     {
@@ -17,8 +17,8 @@ export const TASKS = [
     },
     {
         key: 'availability',
-        title: 'Цены и наличие размеров',
-        hint: 'Парсинг цены и доступности размеров',
+        title: 'Наличие размеров',
+        hint: 'Парсинг доступности размеров',
         implemented: true,
         sites: ['adidas'],
     },
