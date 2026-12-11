@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Scraper — Product List",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Сбор списка товаров по категориям",
   "permissions": ["storage", "alarms", "scripting", "tabs", "offscreen", "downloads"],
   "host_permissions": [
