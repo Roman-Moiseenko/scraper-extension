@@ -1,4 +1,4 @@
-import { fetchNextCategoryUrl, sendCategoryResult, fetchNextProductUrl, sendProductResult, fetchNextAvailableUrl, sendAvailabilityResult } from './api.js';
+import { fetchNextCategoryUrl, sendCategoryResult, fetchNextProductUrl, sendProductResult, fetchNextAvailableUrl, sendAvailabilityResult, removeProduct } from './api.js';
 import { parseInOffscreen } from './parser.js';
 import { downloadJsonFile } from './logger.js';
 import { fetchPage } from './fetcher.js';
@@ -28,6 +28,11 @@ function sleep(ms) {
 
 function randomDelay() {
     return MIN_DELAY_MS + Math.random() * (MAX_DELAY_MS - MIN_DELAY_MS);
+}
+
+// Товар исчез с сайта: парсер не нашёл данные в ответе.
+function isProductGoneError(message) {
+    return typeof message === 'string' && message.includes('Данные товара не найдены');
 }
 
 // ---------- Точка входа ----------
@@ -236,6 +241,16 @@ async function tickProductDetails(startedAt) {
             } catch (_) { /* игнорируем */ }
         };
 
+        // Товар пропал с сайта: удаляем запись из очереди и переходим к следующей.
+        const removeCurrentProduct = async (message) => {
+            console.warn('[tick] product gone: ' + message);
+            try {
+                await removeProduct(id);
+            } catch (e) {
+                console.warn('[tick] removeProduct: ' + e.message);
+            }
+        };
+
         const sku = (typeof site.skuFromUrl === 'function') ? site.skuFromUrl(url) : null;
 
         // 2) данные товара: предпочитаем JSON-эндпоинт detail,
@@ -246,6 +261,10 @@ async function tickProductDetails(startedAt) {
                 const detailText = await fetchPage(site.detailUrl(sku));
                 product = await parseInOffscreen(siteKey, 'parseProductDetail', { html: detailText, pageUrl: url, sku });
             } catch (e) {
+                if (isProductGoneError(e.message)) {
+                    await removeCurrentProduct(e.message);
+                    continue;
+                }
                 console.warn('[tick] detail: ' + e.message);
             }
         }
@@ -255,6 +274,10 @@ async function tickProductDetails(startedAt) {
                 const html = await fetchPage(url);
                 product = await parseInOffscreen(siteKey, 'parseProductPage', { html, pageUrl: url });
             } catch (e) {
+                if (isProductGoneError(e.message)) {
+                    await removeCurrentProduct(e.message);
+                    continue;
+                }
                 await setLastError('parse: ' + e.message);
                 await reportError(e.message);
                 await setStatus('error');

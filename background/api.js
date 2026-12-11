@@ -1,21 +1,28 @@
 import { API_BASE, API_KEY } from '../config.js';
 
-async function post(path, body) {
+async function request(method, path, body) {
     const base = API_BASE.replace(/\/+$/, '');
-    const res = await fetch(base + path, {
-        method: 'POST',
+    const options = {
+        method,
         headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
             'X-Api-Key': API_KEY,
         },
-        body: JSON.stringify(body ?? {}),
-    });
+    };
+    if (body !== undefined && body !== null) {
+        options.body = JSON.stringify(body);
+    }
+    const res = await fetch(base + path, options);
     const text = await res.text();
     if (!res.ok) {
         throw new Error(`API ${path} → ${res.status}: ${text.slice(0, 500)}`);
     }
     try { return JSON.parse(text); } catch { return { ok: true }; }
+}
+
+function post(path, body) {
+    return request('POST', path, body);
 }
 
 /**
@@ -116,4 +123,15 @@ export async function sendAvailabilityResult(brand, payload) {
         sizes: payload.sizes ?? [],
     };
     return post('/api/scraper-available/result', body);
+}
+
+/**
+ * Удалить товар из очереди: товар исчез с сайта.
+ * DELETE /api/scraper-products/remove?productId=...
+ * productId — это id, полученный из ответа /api/scraper-products/next.
+ *
+ * @param {number} productId — id текущей записи в очереди scraper_products
+ */
+export async function removeProduct(productId) {
+    return request('DELETE', `/api/scraper-products/remove?productId=${encodeURIComponent(productId)}`);
 }
